@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - crimewatch</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        .sidebar {
+            height: 100vh;
+            background-color: #343a40;
+            padding-top: 20px;
+        }
+        .sidebar a {
+            color: white;
+            padding: 10px 15px;
+            display: block;
+            text-decoration: none;
+        }
+        .sidebar a:hover {
+            background-color: #495057;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .welcome-card {
+            background: linear-gradient(to right, #007bff, #0056b3);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group-text {
+            background-color: #007bff;
+            color: white;
+            border: 1px solid #007bff;
+        }
+        
+        #tableSearch:focus {
+            box-shadow: none;
+            border-color: #007bff;
+        }
+
+        /* Updated table styles */
+        .table-responsive {
+            max-height: 85vh; /* Increased from 70vh */
+            overflow-y: auto;
+            font-size: 0.9rem; /* Increased from 0.85rem */
+            overflow-x: auto; /* Optional: Add horizontal scroll for very wide tables */
+        }
+        
+        .modal-xl {
+            max-width: 95%; /* Increased from 90% */
+            margin: 15px auto;
+        }
+        
+        #dataTable thead th {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 1;
+            font-size: 1rem; /* Increased from 0.9rem */
+            font-weight: 600;
+            padding: 0.75rem; /* Increased padding */
+        }
+
+        #dataTable {
+            font-size: 0.9rem; /* Increased from 0.85rem */
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        #dataTable td {
+            padding: 0.75rem; /* Increased padding */
+            vertical-align: middle;
+        }
+
+        .modal-body {
+            padding: 1rem; /* Increased from 0.75rem */
+        }
+
+        .modal-dialog {
+            margin: 10px auto;
+        }
+
+        .table td, .table th {
+            white-space: nowrap; /* Prevents text wrapping */
+            min-width: 100px; /* Minimum column width */
+        }
+
+        /* Add to existing styles */
+        .table-card {
+            transition: transform 0.2s;
+        }
+        
+        .table-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        #categoryFilter {
+            margin-bottom: 10px;
+        }
+        
+        .card-text.small {
+            font-size: 0.8rem;
+            margin-bottom: 0;
+        }
+        
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        /* Add to existing styles */
+        .column-header {
+            white-space: normal;
+            min-width: 150px;
+        }
+        
+        .column-filter {
+            font-size: 0.8rem;
+            padding: 2px 5px;
+            width: 100%;
+        }
+        
+        #dataTable th {
+            vertical-align: top;
+            padding: 8px;
+        }
+        
+        .dropdown {
+            margin-top: 5px;
+        }
+
+        /* Theme styles */
+        .dark-mode {
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+
+        .dark-mode .card {
+            background-color: #2d2d2d;
+            border-color: #404040;
+        }
+
+        .dark-mode .table {
+            color: #ffffff;
+        }
+
+        .dark-mode .modal-content {
+            background-color: #2d2d2d;
+        }
+
+        /* Color themes */
+        .blue {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+        }
+
+        .green {
+            --primary-color: #28a745;
+            --secondary-color: #6c757d;
+        }
+
+        /* Row height variations */
+        [data-row-height="compact"] .table td {
+            padding: 0.3rem;
+        }
+
+        [data-row-height="normal"] .table td {
+            padding: 0.75rem;
+        }
+
+        [data-row-height="relaxed"] .table td {
+            padding: 1.2rem;
+        }
+
+        /* Compact view */
+        .compact-view .card {
+            margin-bottom: 0.5rem;
+        }
+
+        .compact-view .table td,
+        .compact-view .table th {
+            padding: 0.3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Session Check -->
+    <script>
+        // Check session before rendering content
+        (function() {
+            const userInfo = localStorage.getItem('userData');
+            if (!userInfo) {
+                window.location.href = 'loginUser.html';
+            }
+        })();
+    </script>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <h3 class="text-white text-center mb-4">Crime Watch</h3>
+                <a href="#dashboard" class="active"><i class="fas fa-home mr-2"></i>Dashboard</a>
+                <a href="#reports"><i class="fas fa-chart-bar mr-2"></i>Activity Reports</a>
+                <a href="#settings"><i class="fas fa-cog mr-2"></i>Settings</a>
+                <a href="javascript:void(0)" onclick="logout()"><i class="fas fa-sign-out-alt mr-2"></i>Logout</a>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Wrap the main dashboard content in a div -->
+                <div id="mainDashboard">
+                    <div class="welcome-card">
+                        <h2>Welcome Back to Crime Watch, <span id="userName">User</span>!</h2>
+                        <p>What would you like to explore today?</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Profile Information</h5>
+                                </div>
+                                <div class="card-body" id="userInfo">
+                                    <!-- Will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Recent Activities</h5>
+                                </div>
+                                <div class="card-body">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-clock mr-2"></i>
+                                            Last login: <span id="lastLogin">Loading...</span>
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check-circle mr-2"></i>
+                                            Account status: Active
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h5 class="card-title mb-0">Available Database Tables</h5>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <select id="categoryFilter" class="form-control">
+                                                <option value="">All Categories</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="input-group">
+                                                <input type="text" id="tableSearch" class="form-control" placeholder="Search tables...">
+                                                <div class="input-group-append">
+                                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row" id="tableList">
+                                        <!-- Tables will be populated here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add the reports section after mainDashboard -->
+                <div id="reportsSection" style="display: none;">
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Your Activity Report</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Table Viewed</th>
+                                                    <th>Timestamp</th>
+                                                    <th>Username</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="activityLog">
+                                                <!-- Activity data will be populated here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add this after the reports section -->
+                <div id="settingsSection" style="display: none;">
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Settings</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Theme Settings</h6>
+                                            <div class="form-group">
+                                                <label>Color Theme</label>
+                                                <select class="form-control" id="colorTheme">
+                                                    <option value="light">Light</option>
+                                                    <option value="dark">Dark</option>
+                                                    <option value="blue">Blue</option>
+                                                    <option value="green">Green</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Font Size</label>
+                                                <select class="form-control" id="fontSize">
+                                                    <option value="small">Small</option>
+                                                    <option value="medium" selected>Medium</option>
+                                                    <option value="large">Large</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Font Family</label>
+                                                <select class="form-control" id="fontFamily">
+                                                    <option value="Arial, sans-serif">Arial</option>
+                                                    <option value="'Times New Roman', serif">Times New Roman</option>
+                                                    <option value="'Courier New', monospace">Courier New</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Display Settings</h6>
+                                            <div class="form-group">
+                                                <div class="custom-control custom-switch">
+                                                    <input type="checkbox" class="custom-control-input" id="darkMode">
+                                                    <label class="custom-control-label" for="darkMode">Dark Mode</label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <div class="custom-control custom-switch">
+                                                    <input type="checkbox" class="custom-control-input" id="compactView">
+                                                    <label class="custom-control-label" for="compactView">Compact View</label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Table Row Height</label>
+                                                <select class="form-control" id="rowHeight">
+                                                    <option value="compact">Compact</option>
+                                                    <option value="normal" selected>Normal</option>
+                                                    <option value="relaxed">Relaxed</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+                                            <button class="btn btn-secondary" onclick="resetSettings()">Reset to Default</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal for Table View -->
+                <div class="modal fade" id="tableViewModal" tabindex="-1" role="dialog">
+                    <div class="modal-dialog modal-xl" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Table View</h5>
+                                <button type="button" class="close" data-dismiss="modal">
+                                    <span>&times;</span>
+                                </button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered" id="dataTable">
+                                        <thead>
+                                            <!-- Headers will be inserted here -->
+                                        </thead>
+                                        <tbody>
+                                            <!-- Data will be inserted here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load user data
+        let tablesByCategory = {};
+        let currentTableData = []; // Add this global variable
+
+        window.onload = async function() {
+            const userInfo = JSON.parse(localStorage.getItem('userData'));
+            if (!userInfo) {
+                window.location.href = 'loginUser.html';
+                return;
+            }
+
+            // Populate user information
+            document.getElementById('userName').textContent = userInfo.full_name || userInfo.username;
+            document.getElementById('userInfo').innerHTML = `
+                <p><strong>Username:</strong> ${userInfo.username}</p>
+                <p><strong>Email:</strong> ${userInfo.email}</p>
+                <p><strong>Department:</strong> ${userInfo.department || 'Not specified'}</p>
+                <p><strong>Member Since:</strong> ${new Date().toLocaleDateString()}</p>
+            `;
+
+            // Fetch last login time
+            try {
+                const response = await fetch(`http://localhost:3000/getUserLastLogin?email=${encodeURIComponent(userInfo.email)}`);
+                const data = await response.json();
+                
+                if (data.success && data.lastLogin) {
+                    const lastLoginDate = new Date(data.lastLogin);
+                    const formattedDate = lastLoginDate.toLocaleString();
+                    document.getElementById('lastLogin').textContent = formattedDate;
+                } else {
+                    document.getElementById('lastLogin').textContent = 'No previous login found';
+                }
+            } catch (error) {
+                console.error('Error fetching last login:', error);
+                document.getElementById('lastLogin').textContent = 'Error fetching last login';
+            }
+
+            loadTables();
+            loadSettings(); // Load settings on page load
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('userData');
+            window.location.href = 'loginUser.html';
+        }
+
+        // Load database tables
+        async function loadTables() {
+            try {
+                const response = await fetch('http://localhost:3000/getTableGroups');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Process and store tables by category
+                    tablesByCategory = {};
+                    const categorySelect = document.getElementById('categoryFilter');
+                    categorySelect.innerHTML = '<option value="">All Categories</option>';
+                    
+                    data.groups.forEach(group => {
+                        const tables = group.tables.split(',');
+                        tablesByCategory[group.category] = tables;
+                        
+                        // Add category to dropdown
+                        categorySelect.innerHTML += `
+                            <option value="${group.category}">${group.category}</option>
+                        `;
+                    });
+                    
+                    // Display all tables initially
+                    displayTables(getAllTables());
+                }
+            } catch (error) {
+                console.error('Error loading tables:', error);
+            }
+        }
+
+        function getAllTables() {
+            return Object.values(tablesByCategory).flat();
+        }
+
+        function displayTables(tables) {
+            const tableList = document.getElementById('tableList');
+            tableList.innerHTML = tables.map(table => `
+                <div class="col-md-4 mb-3 table-card" data-table="${table}">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-table mr-2"></i>
+                                ${table}
+                            </h6>
+                            <p class="card-text small text-muted">
+                                ${getCategoryForTable(table)}
+                            </p>
+                            <button class="btn btn-primary btn-sm mt-2" onclick="viewTable('${table}')">
+                                <i class="fas fa-eye mr-1"></i> View Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryForTable(tableName) {
+            for (const [category, tables] of Object.entries(tablesByCategory)) {
+                if (tables.includes(tableName)) {
+                    return category;
+                }
+            }
+            return 'Other Cases';
+        }
+
+        // Add event listeners for filtering
+        document.getElementById('categoryFilter').addEventListener('change', filterTables);
+        document.getElementById('tableSearch').addEventListener('input', filterTables);
+
+        function filterTables() {
+            const selectedCategory = document.getElementById('categoryFilter').value;
+            const searchTerm = document.getElementById('tableSearch').value.toLowerCase();
+            
+            let filteredTables = [];
+            
+            if (selectedCategory) {
+                filteredTables = tablesByCategory[selectedCategory] || [];
+            } else {
+                filteredTables = getAllTables();
+            }
+            
+            // Apply search filter
+            if (searchTerm) {
+                filteredTables = filteredTables.filter(table => 
+                    table.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            displayTables(filteredTables);
+        }
+
+        async function viewTable(tableName) {
+            try {
+                const userInfo = JSON.parse(localStorage.getItem('userData'));
+                if (!userInfo) return;
+
+                // Show loading state
+                const modal = $('#tableViewModal');
+                modal.find('.modal-title').text(`Loading ${tableName}...`);
+                modal.modal('show');
+
+                // Add user info to the request
+                const url = `http://localhost:3000/getTableData/${tableName}?userEmail=${encodeURIComponent(userInfo.email)}&username=${encodeURIComponent(userInfo.username)}`;
+                
+                // Fetch table data
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                console.log('Fetched data:', result);
+
+                if (result.success && result.data && result.columns) {
+                    displayTableData(tableName, result.columns, result.data);
+                } else {
+                    console.error('Invalid data structure:', result);
+                    alert('Error loading table data: Invalid data structure');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error loading table data');
+            }
+        }
+
+        function getUniqueValues(data, column) {
+            return [...new Set(data.map(row => row[column]))].filter(value => value != null).sort();
+        }
+
+        function displayTableData(tableName, columns, data) {
+            console.log('Displaying data:', { tableName, columns, data }); // Debug log
+            
+            const modal = $('#tableViewModal');
+            const table = document.getElementById('dataTable');
+            
+            // Store the data globally
+            currentTableData = data;
+            
+            // Set modal title
+            modal.find('.modal-title').text(`${tableName} Data (${data.length} rows)`);
+            
+            // Create table header
+            const thead = table.querySelector('thead');
+            thead.innerHTML = `
+                <tr>
+                    ${columns.map(column => `
+                        <th>
+                            <div class="column-header">
+                                ${column}
+                                <div class="dropdown mt-2">
+                                    <select class="form-control form-control-sm column-filter" 
+                                            data-column="${column}"
+                                            onchange="filterTableData('${tableName}')">
+                                        <option value="">All ${column}</option>
+                                        ${getUniqueValues(data, column).map(value => 
+                                            `<option value="${value}">${value !== null ? value : ''}</option>`
+                                        ).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </th>
+                    `).join('')}
+                </tr>
+            `;
+            
+            // Display initial data
+            updateTableBody(data, columns);
+            
+            // Add event listeners to filters
+            document.querySelectorAll('.column-filter').forEach(filter => {
+                filter.addEventListener('change', () => filterTableData(tableName));
+            });
+        }
+
+        function updateTableBody(data, columns) {
+            console.log('Updating table body with:', data.length, 'rows'); // Debug log
+            
+            const tbody = document.getElementById('dataTable').querySelector('tbody');
+            
+            if (!data.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${columns.length}" class="text-center">No data available</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = data.map(row => `
+                <tr>
+                    ${columns.map(column => `
+                        <td>${row[column] !== null ? row[column] : ''}</td>
+                    `).join('')}
+                </tr>
+            `).join('') + `
+                <tr class="table-info">
+                    <td colspan="${columns.length}">
+                        <strong>Total Rows: ${data.length}</strong>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function filterTableData(tableName) {
+            const filters = {};
+            document.querySelectorAll('.column-filter').forEach(filter => {
+                const value = filter.value;
+                if (value !== '') {
+                    filters[filter.dataset.column] = value;
+                }
+            });
+            
+            // Apply filters
+            const filteredData = currentTableData.filter(row => {
+                return Object.entries(filters).every(([column, value]) => {
+                    return row[column]?.toString() === value.toString();
+                });
+            });
+            
+            // Update display with filtered data
+            updateTableBody(filteredData, Object.keys(currentTableData[0] || {}));
+        }
+
+        // Add this in the script section
+        async function loadActivityReport() {
+            try {
+                const userInfo = JSON.parse(localStorage.getItem('userData'));
+                if (!userInfo) return;
+
+                const response = await fetch(`http://localhost:3000/getUserActivity?email=${encodeURIComponent(userInfo.email)}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const activityLog = document.getElementById('activityLog');
+                    activityLog.innerHTML = data.activities.map(activity => `
+                        <tr>
+                            <td>${activity.table_viewed}</td>
+                            <td>${new Date(activity.view_timestamp).toLocaleString()}</td>
+                            <td>${activity.username}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading activity report:', error);
+            }
+        }
+
+        // Update the sidebar event handlers
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for navigation
+            document.querySelectorAll('.sidebar a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('href').substring(1);
+                    showSection(section);
+                });
+            });
+        });
+
+        // Default settings
+        const defaultSettings = {
+            colorTheme: 'light',
+            fontSize: 'medium',
+            fontFamily: 'Arial, sans-serif',
+            darkMode: false,
+            compactView: false,
+            rowHeight: 'normal'
+        };
+
+        // Load settings when page loads
+        function loadSettings() {
+            const savedSettings = JSON.parse(localStorage.getItem('userSettings')) || defaultSettings;
+            applySettings(savedSettings);
+            
+            // Update form values
+            document.getElementById('colorTheme').value = savedSettings.colorTheme;
+            document.getElementById('fontSize').value = savedSettings.fontSize;
+            document.getElementById('fontFamily').value = savedSettings.fontFamily;
+            document.getElementById('darkMode').checked = savedSettings.darkMode;
+            document.getElementById('compactView').checked = savedSettings.compactView;
+            document.getElementById('rowHeight').value = savedSettings.rowHeight;
+        }
+
+        // Apply settings to the page
+        function applySettings(settings) {
+            // Apply color theme
+            document.body.className = settings.colorTheme;
+            
+            // Apply font size
+            document.body.style.fontSize = {
+                small: '14px',
+                medium: '16px',
+                large: '18px'
+            }[settings.fontSize];
+            
+            // Apply font family
+            document.body.style.fontFamily = settings.fontFamily;
+            
+            // Apply dark mode
+            if (settings.darkMode) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+            
+            // Apply compact view
+            if (settings.compactView) {
+                document.body.classList.add('compact-view');
+            } else {
+                document.body.classList.remove('compact-view');
+            }
+            
+            // Apply row height
+            document.body.setAttribute('data-row-height', settings.rowHeight);
+        }
+
+        // Save settings
+        function saveSettings() {
+            const settings = {
+                colorTheme: document.getElementById('colorTheme').value,
+                fontSize: document.getElementById('fontSize').value,
+                fontFamily: document.getElementById('fontFamily').value,
+                darkMode: document.getElementById('darkMode').checked,
+                compactView: document.getElementById('compactView').checked,
+                rowHeight: document.getElementById('rowHeight').value
+            };
+            
+            localStorage.setItem('userSettings', JSON.stringify(settings));
+            applySettings(settings);
+            alert('Settings saved successfully!');
+        }
+
+        // Reset settings to default
+        function resetSettings() {
+            localStorage.removeItem('userSettings');
+            applySettings(defaultSettings);
+            loadSettings();
+            alert('Settings reset to default!');
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.getElementById('mainDashboard').style.display = 'none';
+            document.getElementById('reportsSection').style.display = 'none';
+            document.getElementById('settingsSection').style.display = 'none';
+
+            // Show selected section
+            switch(sectionId) {
+                case 'reports':
+                    document.getElementById('reportsSection').style.display = 'block';
+                    loadActivityReport();
+                    break;
+                case 'settings':
+                    document.getElementById('settingsSection').style.display = 'block';
+                    loadSettings();
+                    break;
+                case 'dashboard':
+                default:
+                    document.getElementById('mainDashboard').style.display = 'block';
+                    break;
+            }
+        }
+    </script>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

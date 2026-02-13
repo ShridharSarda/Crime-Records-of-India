@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - TripTrial</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            height: 100vh;
+            background-color: #1a1a1a;
+            padding-top: 20px;
+        }
+        .sidebar a {
+            color: white;
+            padding: 10px 15px;
+            display: block;
+            text-decoration: none;
+        }
+        .sidebar a:hover {
+            background-color: #333;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .stats-card {
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .quick-stats {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .card {
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-sm {
+            padding: .25rem .5rem;
+            font-size: .875rem;
+        }
+
+        /* Add to your existing styles */
+        .dark-mode {
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+
+        .dark-mode .card {
+            background-color: #2d2d2d;
+            border-color: #404040;
+        }
+
+        .dark-mode .table {
+            color: #ffffff;
+        }
+
+        .dark-mode .modal-content {
+            background-color: #2d2d2d;
+        }
+
+        [data-row-height="compact"] .table td {
+            padding: 0.3rem;
+        }
+
+        [data-row-height="normal"] .table td {
+            padding: 0.75rem;
+        }
+
+        [data-row-height="relaxed"] .table td {
+            padding: 1.2rem;
+        }
+
+        .btn-link {
+            padding: 0;
+            margin-left: 5px;
+            color: #007bff;
+        }
+
+        .btn-link:hover {
+            color: #0056b3;
+        }
+
+        /* Add to your existing style section */
+        .table-responsive {
+            max-height: 85vh;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+
+        .modal-xl {
+            max-width: 95%;
+            margin: 15px auto;
+        }
+
+        #dataTable thead th {
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 1;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.75rem;
+        }
+
+        .column-header {
+            white-space: normal;
+            min-width: 150px;
+        }
+
+        .column-filter {
+            font-size: 0.8rem;
+            padding: 2px 5px;
+            width: 100%;
+        }
+
+        .table td, .table th {
+            white-space: nowrap;
+            min-width: 100px;
+        }
+
+        /* Add to your existing styles */
+        .management-toolbar {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+        }
+
+        .action-buttons {
+            white-space: nowrap;
+        }
+
+        .action-buttons .btn {
+            margin-right: 0.25rem;
+        }
+
+        #editTableModal .modal-body {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .form-control:read-only {
+            background-color: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <h3 class="text-white text-center mb-4">Admin Panel</h3>
+                <a href="#dashboard" class="active"><i class="fas fa-tachometer-alt mr-2"></i>Dashboard</a>
+                <a href="#activity"><i class="fas fa-history mr-2"></i>Activity</a>
+                <a href="#settings"><i class="fas fa-cog mr-2"></i>Settings</a>
+                <button onclick="logout()" class="btn btn-danger mt-3"><i class="fas fa-sign-out-alt mr-2"></i>Logout</button>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content" id="mainDashboard">
+                <div class="stats-card">
+                    <h2>Welcome, <span id="adminName">Admin</span></h2>
+                    <p>Here's your administration overview</p>
+                </div>
+
+                <!-- Replace the quick stats section -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="quick-stats">
+                            <h5><i class="fas fa-users mr-2"></i>Total Users</h5>
+                            <h2 class="display-4" id="totalUsers">Loading...</h2>
+                            <p class="mb-0 text-muted">Registered users in system</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="quick-stats">
+                            <h5><i class="fas fa-eye mr-2"></i>Total Views</h5>
+                            <h2 class="display-4" id="totalViews">Loading...</h2>
+                            <p class="mb-0 text-muted">All-time table views</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="quick-stats">
+                            <h5><i class="fas fa-clock mr-2"></i>Active Users</h5>
+                            <h2 class="display-4" id="activeUsers">Loading...</h2>
+                            <p class="mb-0 text-muted">In last 24 hours</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Replace the recent users card -->
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="card-title mb-0"><i class="fas fa-history mr-2"></i>Recent User Activity</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="recentUsers" class="list-group">
+                                    <div class="text-center">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="sr-only">Loading...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">System Status</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">✓ Server Status: Online</li>
+                                    <li class="mb-2">✓ Database: Connected</li>
+                                    <li class="mb-2">✓ Last Backup: Today</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">All Database Tables</h5>
+                                <div class="input-group w-50">
+                                    <input type="text" id="tableSearch" class="form-control" placeholder="Search tables...">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row" id="tableList">
+                                    <!-- Tables will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Replace the settings section -->
+            <div id="settingsSection" style="display: none;" class="container-fluid py-4">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card shadow-lg">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="card-title mb-0"><i class="fas fa-cog mr-2"></i>Dashboard Settings</h4>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="p-4 bg-light rounded">
+                                            <h5 class="mb-4">Theme Settings</h5>
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Color Theme</label>
+                                                <select class="form-control form-control-lg" id="colorTheme">
+                                                    <option value="light">Light Theme</option>
+                                                    <option value="dark">Dark Theme</option>
+                                                    <option value="blue">Blue Theme</option>
+                                                    <option value="green">Green Theme</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Font Size</label>
+                                                <select class="form-control form-control-lg" id="fontSize">
+                                                    <option value="small">Small Text</option>
+                                                    <option value="medium" selected>Medium Text</option>
+                                                    <option value="large">Large Text</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-4 bg-light rounded">
+                                            <h5 class="mb-4">Display Settings</h5>
+                                            <div class="form-group">
+                                                <div class="custom-control custom-switch">
+                                                    <input type="checkbox" class="custom-control-input" id="darkMode">
+                                                    <label class="custom-control-label font-weight-bold" for="darkMode">Dark Mode</label>
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label class="font-weight-bold">Table Row Height</label>
+                                                <select class="form-control form-control-lg" id="rowHeight">
+                                                    <option value="compact">Compact View</option>
+                                                    <option value="normal" selected>Normal View</option>
+                                                    <option value="relaxed">Relaxed View</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-4">
+                                    <div class="col-12 text-center">
+                                        <button class="btn btn-primary btn-lg px-5" onclick="saveSettings()">
+                                            <i class="fas fa-save mr-2"></i>Save Settings
+                                        </button>
+                                        <button class="btn btn-secondary btn-lg px-5 ml-3" onclick="resetSettings()">
+                                            <i class="fas fa-undo mr-2"></i>Reset to Default
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add this after the settingsSection div -->
+            <div id="activitySection" style="display: none;" class="col-md-9 col-lg-10 main-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">My Activity Log</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Action</th>
+                                        <th>Table Name</th>
+                                        <th>Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activityLog">
+                                    <!-- Activity logs will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add this before the editTableModal -->
+    <div class="modal fade" id="tableViewModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Table View</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered" id="dataTable">
+                            <thead>
+                                <!-- Headers will be inserted here -->
+                            </thead>
+                            <tbody>
+                                <!-- Data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add after the existing modal -->
+    <div class="modal fade" id="editTableModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Record</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="editRecordForm">
+                        <!-- Form fields will be dynamically added here -->
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveRecord()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Single consolidated function to check admin session
+        function checkAdminSession() {
+            const adminData = JSON.parse(localStorage.getItem('adminData'));
+            
+            if (!adminData || !adminData.isLoggedIn) {
+                window.location.href = 'loginAdmin.html';
+                return false;
+            }
+
+            // Update UI with admin data
+            document.getElementById('adminName').textContent = adminData.username;
+            return true;
+        }
+
+        // Replace the window.onload function
+        window.onload = async function() {
+            if (!checkAdminSession()) {
+                return;
+            }
+
+            try {
+                // Show loading state
+                setLoadingState(true);
+                
+                const response = await fetch('http://localhost:3000/getAdminStats');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update statistics
+                    updateDashboardStats(data.stats);
+                } else {
+                    throw new Error(data.message || 'Failed to load statistics');
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+                showError('Failed to load dashboard statistics. Please try again later.');
+            } finally {
+                setLoadingState(false);
+            }
+
+            loadTables();
+            loadSettings();
+        };
+
+        // Add these helper functions
+        function setLoadingState(isLoading) {
+            const loadingText = isLoading ? 'Loading...' : '0';
+            document.getElementById('totalUsers').textContent = loadingText;
+            document.getElementById('totalViews').textContent = loadingText;
+            document.getElementById('activeUsers').textContent = loadingText;
+            
+            if (isLoading) {
+                document.getElementById('recentUsers').innerHTML = `
+                    <div class="text-center p-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateDashboardStats(stats) {
+            // Animate the numbers
+            animateNumber('totalUsers', stats.totalUsers);
+            animateNumber('totalViews', stats.totalViews);
+            animateNumber('activeUsers', stats.activeUsers);
+            
+            // Update recent users list
+            const recentUsersHtml = stats.recentUsers.map(user => `
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">👤 ${user.username || 'Anonymous'}</h6>
+                            <small class="text-muted">
+                                <i class="fas fa-table mr-1"></i>${user.table_viewed}
+                            </small>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-clock mr-1"></i>
+                            ${new Date(user.view_timestamp).toLocaleString()}
+                        </small>
+                    </div>
+                </div>
+            `).join('') || '<div class="text-center p-3">No recent activity</div>';
+            
+            document.getElementById('recentUsers').innerHTML = recentUsersHtml;
+        }
+
+        // Improve the animateNumber function
+        function animateNumber(elementId, finalNumber) {
+            const element = document.getElementById(elementId);
+            const duration = 1500; // Increased duration for smoother animation
+            const steps = 60;
+            const stepDuration = duration / steps;
+            let currentNumber = 0;
+            
+            const increment = finalNumber / steps;
+            
+            const animation = setInterval(() => {
+                currentNumber += increment;
+                if (currentNumber >= finalNumber) {
+                    clearInterval(animation);
+                    element.textContent = finalNumber.toLocaleString();
+                } else {
+                    element.textContent = Math.round(currentNumber).toLocaleString();
+                }
+            }, stepDuration);
+        }
+
+        function showError(message) {
+            const errorHtml = `
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            ['totalUsers', 'totalViews', 'activeUsers'].forEach(id => {
+                document.getElementById(id).innerHTML = '0';
+            });
+            
+            document.getElementById('recentUsers').innerHTML = `
+                <div class="alert alert-danger m-3" role="alert">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    Failed to load recent user activity
+                </div>
+            `;
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('adminData');
+            window.location.href = 'loginAdmin.html';
+        }
+
+        let allTables = [];
+
+        async function loadTables() {
+            try {
+                const response = await fetch('http://localhost:3000/showAllTables');
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Filter out admin and audit tables
+                    allTables = data.tables.filter(table => 
+                        !table.toLowerCase().includes('admin') && 
+                        !table.toLowerCase().includes('audit_log')
+                    );
+                    displayTables(allTables);
+                }
+            } catch (error) {
+                console.error('Error loading tables:', error);
+            }
+        }
+
+        function displayTables(tables) {
+            const tableList = document.getElementById('tableList');
+            tableList.innerHTML = tables.map(table => `
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-database mr-2"></i>
+                                ${table}
+                            </h6>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary" onclick="viewTable('${table}')">
+                                    <i class="fas fa-eye mr-1"></i> View
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="manageTable('${table}')">
+                                    <i class="fas fa-cog mr-1"></i> Manage
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('tableSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const tableCards = document.querySelectorAll('#tableList .col-md-4');
+            
+            tableCards.forEach(card => {
+                const tableName = card.querySelector('.card-title').textContent.toLowerCase();
+                if (tableName.includes(searchTerm)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        let currentRecord = null;
+        let currentTable = null;
+        let currentTableData = [];
+
+        // Enhanced viewTable function with edit capabilities
+        async function viewTable(tableName) {
+            try {
+                const adminInfo = JSON.parse(localStorage.getItem('adminData'));
+                if (!adminInfo) return;
+
+                // Show loading state
+                const modal = $('#tableViewModal');
+                modal.find('.modal-title').text(`Loading ${tableName}...`);
+                modal.modal('show');
+
+                const response = await fetch(`http://localhost:3000/getTableData/${tableName}`);
+                const result = await response.json();
+                
+                if (result.success && result.data && result.columns) {
+                    displayTableData(tableName, result.columns, result.data);
+                } else {
+                    alert('Error loading table data');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error loading table data');
+            }
+        }
+
+        // Update the displayTableData function to store currentTable
+        function displayTableData(tableName, columns, data) {
+            currentTable = tableName; // Store the current table name
+            console.log('Displaying data:', { tableName, columns, data });
+            
+            const modal = $('#tableViewModal');
+            const table = document.getElementById('dataTable');
+            
+            // Store the data globally
+            currentTableData = data;
+            
+            // Set modal title
+            modal.find('.modal-title').text(`${tableName} Data (${data.length} rows)`);
+            
+            // Create table header with filters
+            const thead = table.querySelector('thead');
+            thead.innerHTML = `
+                <tr>
+                    ${columns.map(column => `
+                        <th>
+                            <div class="column-header">
+                                ${column}
+                                <div class="dropdown mt-2">
+                                    <select class="form-control form-control-sm column-filter" 
+                                            data-column="${column}"
+                                            onchange="filterTableData('${tableName}')">
+                                        <option value="">All ${column}</option>
+                                        ${getUniqueValues(data, column).map(value => 
+                                            `<option value="${value}">${value !== null ? value : ''}</option>`
+                                        ).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                        </th>
+                    `).join('')}
+                    <th>Actions</th>
+                </tr>
+            `;
+            
+            updateTableBody(data, columns);
+            
+            // Add event listeners to filters
+            document.querySelectorAll('.column-filter').forEach(filter => {
+                filter.addEventListener('change', () => filterTableData(tableName));
+            });
+        }
+
+        // Add these helper functions
+        function getUniqueValues(data, column) {
+            return [...new Set(data.map(row => row[column]))].filter(value => value != null).sort();
+        }
+
+        function updateTableBody(data, columns) {
+            const tbody = document.getElementById('dataTable').querySelector('tbody');
+            
+            if (!data.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${columns.length + 1}" class="text-center">No data available</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = data.map(row => `
+                <tr>
+                    ${columns.map(column => `
+                        <td>${row[column] !== null ? row[column] : ''}</td>
+                    `).join('')}
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick='editRecord(${JSON.stringify(row)})'>
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </td>
+                </tr>
+            `).join('') + `
+                <tr class="table-info">
+                    <td colspan="${columns.length + 1}">
+                        <strong>Total Rows: ${data.length}</strong>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Add the filterTableData function
+        function filterTableData(tableName) {
+            const filters = {};
+            document.querySelectorAll('.column-filter').forEach(filter => {
+                const value = filter.value;
+                if (value !== '') {
+                    filters[filter.dataset.column] = value;
+                }
+            });
+            
+            // Apply filters
+            const filteredData = currentTableData.filter(row => {
+                return Object.entries(filters).every(([column, value]) => {
+                    return row[column]?.toString() === value.toString();
+                });
+            });
+            
+            // Update display with filtered data
+            updateTableBody(filteredData, Object.keys(currentTableData[0] || {}));
+        }
+
+        // Update these functions in the script section
+        function editRecord(record) {
+            currentRecord = record;
+            currentTable = document.querySelector('#tableViewModal .modal-title').textContent.split(' ')[0];
+            
+            const form = document.getElementById('editRecordForm');
+            const columns = Object.keys(record);
+            
+            // Store all original values to use as composite key for updating
+            form.innerHTML = `
+                <input type="hidden" name="__originalValues" value='${JSON.stringify(record)}'>
+                ${columns.map(column => `
+                    <div class="form-group">
+                        <label>${column}</label>
+                        <input type="text" 
+                               class="form-control" 
+                               name="${column}" 
+                               value="${record[column] !== null ? record[column] : ''}">
+                    </div>
+                `).join('')}
+            `;
+            
+            $('#editTableModal').modal('show');
+        }
+
+        // Update the saveRecord function
+        async function saveRecord() {
+            try {
+                const form = document.getElementById('editRecordForm');
+                const formData = new FormData(form);
+                const updatedRecord = Object.fromEntries(formData.entries());
+                
+                // Get admin data from localStorage
+                const adminData = JSON.parse(localStorage.getItem('adminData'));
+                if (!adminData || !adminData.username) {
+                    throw new Error('Admin session not found');
+                }
+                
+                const originalValues = JSON.parse(updatedRecord.__originalValues);
+                delete updatedRecord.__originalValues;
+                
+                const response = await fetch(`http://localhost:3000/updateTableRow/${currentTable}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        originalValues: originalValues,
+                        newValues: updatedRecord,
+                        adminUsername: adminData.username // Make sure to include the admin username
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server responded with status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    $('#editTableModal').modal('hide');
+                    await viewTable(currentTable); // Refresh the table
+                    alert('Record updated successfully');
+                } else {
+                    throw new Error(result.message || 'Error updating record');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error saving record: ' + error.message);
+            }
+        }
+
+        async function deleteRecord(record) {
+            if (!confirm('Are you sure you want to delete this record?')) {
+                return;
+            }
+            
+            try {
+                const tableName = document.querySelector('#tableViewModal .modal-title').textContent.split(' ')[0];
+                const response = await fetch(`http://localhost:3000/deleteRecord/${tableName}/${record.id}`, {
+                    method: 'DELETE'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    await viewTable(tableName); // Refresh the table
+                    alert('Record deleted successfully');
+                } else {
+                    throw new Error(result.message || 'Error deleting record');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert(error.message || 'Error deleting record');
+            }
+        }
+
+        // Settings management functions
+        const defaultSettings = {
+            colorTheme: 'light',
+            fontSize: 'medium',
+            darkMode: false,
+            rowHeight: 'normal'
+        };
+
+        function loadSettings() {
+            const savedSettings = JSON.parse(localStorage.getItem('adminSettings')) || defaultSettings;
+            applySettings(savedSettings);
+            
+            // Update form values
+            document.getElementById('colorTheme').value = savedSettings.colorTheme;
+            document.getElementById('fontSize').value = savedSettings.fontSize;
+            document.getElementById('darkMode').checked = savedSettings.darkMode;
+            document.getElementById('rowHeight').value = savedSettings.rowHeight;
+        }
+
+        function applySettings(settings) {
+            document.body.className = settings.colorTheme;
+            document.body.style.fontSize = {
+                small: '14px',
+                medium: '16px',
+                large: '18px'
+            }[settings.fontSize];
+            
+            if (settings.darkMode) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+            
+            document.body.setAttribute('data-row-height', settings.rowHeight);
+        }
+
+        function saveSettings() {
+            const settings = {
+                colorTheme: document.getElementById('colorTheme').value,
+                fontSize: document.getElementById('fontSize').value,
+                darkMode: document.getElementById('darkMode').checked,
+                rowHeight: document.getElementById('rowHeight').value
+            };
+            
+            localStorage.setItem('adminSettings', JSON.stringify(settings));
+            applySettings(settings);
+            alert('Settings saved successfully!');
+        }
+
+        function resetSettings() {
+            localStorage.removeItem('adminSettings');
+            applySettings(defaultSettings);
+            loadSettings();
+            alert('Settings reset to default!');
+        }
+
+        // Add this to your existing script section
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for navigation
+            document.querySelectorAll('.sidebar a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('href').substring(1);
+                    showSection(section);
+                });
+            });
+        });
+
+        // Add the showSection function
+        function showSection(sectionId) {
+            // Hide all sections
+            document.getElementById('mainDashboard').style.display = 'none';
+            document.getElementById('settingsSection').style.display = 'none';
+            document.getElementById('activitySection').style.display = 'none';
+
+            // Show selected section
+            switch(sectionId) {
+                case 'activity':
+                    document.getElementById('activitySection').style.display = 'block';
+                    loadActivity();
+                    break;
+                case 'settings':
+                    document.getElementById('settingsSection').style.display = 'block';
+                    loadSettings();
+                    break;
+                case 'dashboard':
+                default:
+                    document.getElementById('mainDashboard').style.display = 'block';
+                    break;
+            }
+        }
+
+        async function loadActivity() {
+            try {
+                const adminData = JSON.parse(localStorage.getItem('adminData'));
+                const response = await fetch(`http://localhost:3000/getAdminActivity/${adminData.username}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const activityLog = document.getElementById('activityLog');
+                    activityLog.innerHTML = data.activities.map(activity => {
+                        let changesHtml = '';
+                        if (activity.changes_made) {
+                            const changes = JSON.parse(activity.changes_made);
+                            changesHtml = changes.map(change => 
+                                `<div class="small">
+                                    <strong>${change.field}</strong>: 
+                                    <span class="text-danger">${change.from}</span> → 
+                                    <span class="text-success">${change.to}</span>
+                                </div>`
+                            ).join('');
+                        }
+                        
+                        return `
+                            <tr>
+                                <td>
+                                    ${activity.action}<br>
+                                    ${changesHtml}
+                                </td>
+                                <td>${activity.table_name}</td>
+                                <td>${new Date(activity.timestamp).toLocaleString()}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error loading activity:', error);
+            }
+        }
+    </script>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</body>
+</html>
